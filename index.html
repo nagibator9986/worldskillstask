@@ -10,6 +10,7 @@
             --bg-deep: #0a0a0f;
             --bg-card: #12121a;
             --bg-card-hover: #1a1a28;
+            --bg-input: #0e0e16;
             --accent-cyan: #00e5ff;
             --accent-magenta: #ff006e;
             --accent-yellow: #ffd60a;
@@ -19,6 +20,7 @@
             --text-muted: #7a7a90;
             --text-dim: #4a4a5e;
             --border: rgba(255,255,255,0.06);
+            --border-active: rgba(255,255,255,0.12);
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -31,7 +33,6 @@
             overflow-x: hidden;
         }
 
-        /* Noise overlay */
         body::before {
             content: '';
             position: fixed;
@@ -41,11 +42,9 @@
             z-index: 9999;
         }
 
-        /* Ambient glow */
         .ambient-glow {
             position: fixed;
-            width: 600px;
-            height: 600px;
+            width: 600px; height: 600px;
             border-radius: 50%;
             filter: blur(180px);
             opacity: 0.12;
@@ -56,7 +55,75 @@
         .glow-2 { bottom: -200px; right: -100px; background: var(--accent-magenta); }
         .glow-3 { top: 50%; left: 50%; transform: translate(-50%,-50%); background: var(--accent-violet); opacity: 0.06; }
 
-        /* Header */
+        /* ── GLOBAL PROGRESS BAR ── */
+        .global-progress-bar {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            height: 4px;
+            background: rgba(255,255,255,0.04);
+            z-index: 1000;
+        }
+        .global-progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-magenta), var(--accent-yellow));
+            transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+            border-radius: 0 2px 2px 0;
+            box-shadow: 0 0 20px rgba(0,229,255,0.4);
+        }
+
+        /* ── FLOATING TIMER ── */
+        .floating-timer {
+            position: fixed;
+            top: 20px; right: 24px;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(12,12,20,0.92);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 10px 18px;
+            animation: fadeSlideDown 0.6s ease 0.4s both;
+        }
+        .floating-timer .timer-display {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.4rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            color: var(--accent-cyan);
+            min-width: 80px;
+            text-align: center;
+        }
+        .floating-timer.warning .timer-display { color: var(--accent-yellow); }
+        .floating-timer.danger .timer-display { color: var(--accent-magenta); animation: blink 1s infinite; }
+
+        @keyframes blink {
+            0%,100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        .timer-btn {
+            width: 34px; height: 34px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: rgba(255,255,255,0.03);
+            color: var(--text-muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+        .timer-btn:hover {
+            background: rgba(255,255,255,0.08);
+            border-color: var(--border-active);
+            color: var(--text-primary);
+        }
+
+        /* ── HERO ── */
         .hero {
             position: relative;
             padding: 80px 40px 60px;
@@ -113,7 +180,7 @@
             font-size: 1.15rem;
             font-weight: 300;
             color: var(--text-muted);
-            max-width: 600px;
+            max-width: 620px;
             margin: 0 auto 40px;
             line-height: 1.7;
             animation: fadeSlideDown 0.8s ease 0.2s both;
@@ -143,18 +210,79 @@
             background: rgba(255,255,255,0.04);
             border: 1px solid var(--border);
         }
-        .meta-item strong {
-            color: var(--text-primary);
-            font-weight: 600;
-        }
+        .meta-item strong { color: var(--text-primary); font-weight: 600; }
 
-        /* Tasks grid */
+        /* ── PARTICIPANT BAR ── */
+        .participant-bar {
+            max-width: 1200px;
+            margin: 0 auto 10px;
+            padding: 0 24px;
+            position: relative;
+            z-index: 1;
+            animation: fadeSlideUp 0.6s ease 0.35s both;
+        }
+        .participant-inner {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 18px 24px;
+        }
+        .participant-inner label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--text-dim);
+            white-space: nowrap;
+        }
+        .participant-inner input {
+            flex: 1;
+            min-width: 180px;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 16px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .participant-inner input:focus { border-color: var(--accent-cyan); }
+        .participant-inner input::placeholder { color: var(--text-dim); }
+
+        .progress-stats {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        .stat-chip {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+        .stat-chip .stat-num {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+        .stat-chip:nth-child(1) .stat-num { color: var(--accent-green); }
+        .stat-chip:nth-child(2) .stat-num { color: var(--accent-yellow); }
+
+        /* ── TASKS ── */
         .tasks-section {
             position: relative;
             z-index: 1;
             max-width: 1200px;
             margin: 0 auto;
-            padding: 40px 24px 100px;
+            padding: 40px 24px 60px;
         }
 
         .section-label {
@@ -172,7 +300,6 @@
             background: var(--bg-card);
             border: 1px solid var(--border);
             border-radius: 20px;
-            padding: 0;
             margin-bottom: 28px;
             overflow: hidden;
             transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
@@ -184,11 +311,27 @@
         .task-card:nth-child(4) { animation-delay: 0.4s; }
         .task-card:nth-child(5) { animation-delay: 0.5s; }
 
-        .task-card:hover {
-            background: var(--bg-card-hover);
-            border-color: rgba(255,255,255,0.1);
-            transform: translateY(-4px);
-            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+        .task-card:hover { border-color: rgba(255,255,255,0.1); }
+
+        .task-card.completed { border-color: rgba(6,214,160,0.25); }
+        .task-card.completed .card-header::after {
+            content: '✓ ЗАВЕРШЕНО';
+            position: absolute;
+            top: 32px; right: 32px;
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            color: var(--accent-green);
+            background: rgba(6,214,160,0.1);
+            border: 1px solid rgba(6,214,160,0.2);
+            padding: 5px 14px;
+            border-radius: 8px;
+            animation: confettiPop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes confettiPop {
+            0% { transform: scale(0); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
         }
 
         .task-card::before {
@@ -204,10 +347,13 @@
         .task-card:nth-child(5)::before { background: linear-gradient(90deg, var(--accent-violet), transparent); }
 
         .card-header {
+            position: relative;
             display: flex;
             align-items: flex-start;
             gap: 20px;
-            padding: 32px 32px 0;
+            padding: 32px 32px 20px;
+            cursor: pointer;
+            user-select: none;
         }
 
         .task-number {
@@ -220,23 +366,16 @@
             font-family: 'JetBrains Mono', monospace;
             font-size: 1.2rem;
             font-weight: 700;
-            color: #fff;
+            transition: all 0.3s;
         }
-        .task-card:nth-child(1) .task-number { background: linear-gradient(135deg, #00e5ff33, #00e5ff11); color: var(--accent-cyan); border: 1px solid rgba(0,229,255,0.2); }
-        .task-card:nth-child(2) .task-number { background: linear-gradient(135deg, #ff006e33, #ff006e11); color: var(--accent-magenta); border: 1px solid rgba(255,0,110,0.2); }
-        .task-card:nth-child(3) .task-number { background: linear-gradient(135deg, #ffd60a33, #ffd60a11); color: var(--accent-yellow); border: 1px solid rgba(255,214,10,0.2); }
-        .task-card:nth-child(4) .task-number { background: linear-gradient(135deg, #06d6a033, #06d6a011); color: var(--accent-green); border: 1px solid rgba(6,214,160,0.2); }
-        .task-card:nth-child(5) .task-number { background: linear-gradient(135deg, #8338ec33, #8338ec11); color: var(--accent-violet); border: 1px solid rgba(131,56,236,0.2); }
+        .task-card:nth-child(1) .task-number { background: linear-gradient(135deg, #00e5ff22, #00e5ff08); color: var(--accent-cyan); border: 1px solid rgba(0,229,255,0.15); }
+        .task-card:nth-child(2) .task-number { background: linear-gradient(135deg, #ff006e22, #ff006e08); color: var(--accent-magenta); border: 1px solid rgba(255,0,110,0.15); }
+        .task-card:nth-child(3) .task-number { background: linear-gradient(135deg, #ffd60a22, #ffd60a08); color: var(--accent-yellow); border: 1px solid rgba(255,214,10,0.15); }
+        .task-card:nth-child(4) .task-number { background: linear-gradient(135deg, #06d6a022, #06d6a008); color: var(--accent-green); border: 1px solid rgba(6,214,160,0.15); }
+        .task-card:nth-child(5) .task-number { background: linear-gradient(135deg, #8338ec22, #8338ec08); color: var(--accent-violet); border: 1px solid rgba(131,56,236,0.15); }
 
-        .card-title-area {
-            flex: 1;
-        }
-        .card-title-area h2 {
-            font-size: 1.4rem;
-            font-weight: 700;
-            letter-spacing: -0.5px;
-            margin-bottom: 6px;
-        }
+        .card-title-area { flex: 1; }
+        .card-title-area h2 { font-size: 1.4rem; font-weight: 700; letter-spacing: -0.5px; margin-bottom: 6px; }
         .card-title-area .time-badge {
             display: inline-block;
             font-size: 0.7rem;
@@ -250,22 +389,22 @@
             border: 1px solid var(--border);
         }
 
-        .difficulty {
-            display: flex;
-            gap: 4px;
-            align-items: center;
-            padding-top: 8px;
+        .collapse-indicator {
+            color: var(--text-dim);
+            font-size: 1.2rem;
+            transition: transform 0.3s;
+            margin-top: 8px;
         }
-        .diff-dot {
-            width: 8px; height: 8px;
-            border-radius: 50%;
-            background: rgba(255,255,255,0.08);
-        }
-        .diff-dot.active { background: var(--accent-yellow); box-shadow: 0 0 8px rgba(255,214,10,0.3); }
+        .task-card.open .collapse-indicator { transform: rotate(180deg); }
 
-        .card-body {
-            padding: 24px 32px 28px;
+        .card-collapsible {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s cubic-bezier(0.22, 1, 0.36, 1);
         }
+        .task-card.open .card-collapsible { max-height: 2000px; }
+
+        .card-body { padding: 0 32px 0; }
         .card-body .description {
             font-size: 0.95rem;
             line-height: 1.8;
@@ -274,10 +413,9 @@
             margin-bottom: 24px;
         }
 
-        .requirements {
-            display: grid;
-            gap: 10px;
-        }
+        /* ── INTERACTIVE CHECKLIST ── */
+        .requirements { display: grid; gap: 6px; }
+
         .req-item {
             display: flex;
             align-items: flex-start;
@@ -285,23 +423,115 @@
             font-size: 0.88rem;
             color: var(--text-muted);
             line-height: 1.6;
+            padding: 10px 14px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+            user-select: none;
         }
-        .req-item .check {
+        .req-item:hover {
+            background: rgba(255,255,255,0.02);
+            border-color: var(--border);
+        }
+        .req-item.checked {
+            background: rgba(6,214,160,0.04);
+            border-color: rgba(6,214,160,0.1);
+        }
+        .req-item.checked .req-text {
+            text-decoration: line-through;
+            color: var(--text-dim);
+        }
+
+        .check {
             flex-shrink: 0;
-            width: 20px; height: 20px;
-            border-radius: 6px;
-            border: 1px solid var(--border);
+            width: 22px; height: 22px;
+            border-radius: 7px;
+            border: 1.5px solid var(--text-dim);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 0.65rem;
-            color: var(--text-dim);
-            margin-top: 2px;
+            font-size: 0.7rem;
+            color: transparent;
+            margin-top: 1px;
+            transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
             background: rgba(255,255,255,0.02);
         }
+        .req-item.checked .check {
+            background: var(--accent-green);
+            border-color: var(--accent-green);
+            color: #000;
+            transform: scale(1.1);
+        }
+
+        /* ── TASK PROGRESS BAR ── */
+        .task-progress {
+            margin: 20px 0 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .task-progress-track {
+            flex: 1;
+            height: 6px;
+            background: rgba(255,255,255,0.04);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        .task-progress-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 3px;
+            transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .task-card:nth-child(1) .task-progress-fill { background: var(--accent-cyan); box-shadow: 0 0 12px rgba(0,229,255,0.3); }
+        .task-card:nth-child(2) .task-progress-fill { background: var(--accent-magenta); box-shadow: 0 0 12px rgba(255,0,110,0.3); }
+        .task-card:nth-child(3) .task-progress-fill { background: var(--accent-yellow); box-shadow: 0 0 12px rgba(255,214,10,0.3); }
+        .task-card:nth-child(4) .task-progress-fill { background: var(--accent-green); box-shadow: 0 0 12px rgba(6,214,160,0.3); }
+        .task-card:nth-child(5) .task-progress-fill { background: var(--accent-violet); box-shadow: 0 0 12px rgba(131,56,236,0.3); }
+
+        .task-progress-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-dim);
+            min-width: 38px;
+            text-align: right;
+        }
+
+        /* ── NOTES ── */
+        .notes-area { margin-top: 20px; }
+        .notes-area label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--text-dim);
+            margin-bottom: 8px;
+        }
+        .notes-area textarea {
+            width: 100%;
+            min-height: 80px;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px 16px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.82rem;
+            color: var(--text-primary);
+            resize: vertical;
+            outline: none;
+            transition: border-color 0.2s;
+            line-height: 1.6;
+        }
+        .notes-area textarea:focus { border-color: var(--accent-cyan); }
+        .notes-area textarea::placeholder { color: var(--text-dim); }
 
         .card-footer {
-            padding: 0 32px 28px;
+            padding: 20px 32px 28px;
             display: flex;
             gap: 8px;
             flex-wrap: wrap;
@@ -318,11 +548,11 @@
             letter-spacing: 0.5px;
         }
 
-        /* Scoring section */
+        /* ── SCORING ── */
         .scoring {
             max-width: 1200px;
             margin: 0 auto;
-            padding: 0 24px 100px;
+            padding: 0 24px 60px;
             position: relative;
             z-index: 1;
         }
@@ -339,10 +569,7 @@
             text-align: center;
             transition: all 0.3s ease;
         }
-        .score-card:hover {
-            background: var(--bg-card-hover);
-            transform: translateY(-2px);
-        }
+        .score-card:hover { background: var(--bg-card-hover); transform: translateY(-2px); }
         .score-card .score-value {
             font-family: 'JetBrains Mono', monospace;
             font-size: 2.2rem;
@@ -354,13 +581,110 @@
         .score-card:nth-child(3) .score-value { color: var(--accent-yellow); }
         .score-card:nth-child(4) .score-value { color: var(--accent-green); }
         .score-card:nth-child(5) .score-value { color: var(--accent-violet); }
-        .score-card .score-label {
-            font-size: 0.8rem;
+        .score-card .score-label { font-size: 0.8rem; color: var(--text-dim); font-weight: 500; }
+        .score-card .score-earned {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--accent-green);
+            margin-top: 8px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .score-card.has-progress .score-earned { opacity: 1; }
+
+        /* ── ACTION BUTTONS ── */
+        .actions-bar {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px 40px;
+            position: relative;
+            z-index: 1;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .action-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 14px 28px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: var(--bg-card);
+            color: var(--text-muted);
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.25s;
+        }
+        .action-btn:hover {
+            background: var(--bg-card-hover);
+            border-color: var(--border-active);
+            color: var(--text-primary);
+            transform: translateY(-2px);
+        }
+        .action-btn.primary {
+            background: linear-gradient(135deg, rgba(0,229,255,0.12), rgba(0,229,255,0.04));
+            border-color: rgba(0,229,255,0.2);
+            color: var(--accent-cyan);
+        }
+        .action-btn.primary:hover { background: linear-gradient(135deg, rgba(0,229,255,0.2), rgba(0,229,255,0.08)); }
+        .action-btn.danger { border-color: rgba(255,0,110,0.15); color: var(--accent-magenta); }
+        .action-btn.danger:hover { background: rgba(255,0,110,0.06); border-color: rgba(255,0,110,0.3); }
+
+        /* ── SHORTCUTS HINT ── */
+        .shortcuts-hint {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px 80px;
+            position: relative;
+            z-index: 1;
+        }
+        .shortcuts-inner {
+            display: flex;
+            gap: 24px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .shortcut {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.78rem;
             color: var(--text-dim);
-            font-weight: 500;
+        }
+        .shortcut kbd {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            padding: 3px 8px;
+            border-radius: 6px;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
         }
 
-        /* Footer */
+        /* ── TOAST ── */
+        .toast {
+            position: fixed;
+            bottom: 30px; left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: rgba(12,12,20,0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--accent-green);
+            border-radius: 14px;
+            padding: 14px 28px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--accent-green);
+            z-index: 10000;
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            white-space: nowrap;
+        }
+        .toast.show { transform: translateX(-50%) translateY(0); }
+
+        /* ── FOOTER ── */
         footer {
             text-align: center;
             padding: 40px 24px;
@@ -368,20 +692,10 @@
             position: relative;
             z-index: 1;
         }
-        footer p {
-            font-size: 0.8rem;
-            color: var(--text-dim);
-            font-weight: 400;
-        }
-        footer .ws-logo {
-            font-weight: 800;
-            font-size: 1rem;
-            letter-spacing: -0.5px;
-            margin-bottom: 8px;
-        }
+        footer p { font-size: 0.8rem; color: var(--text-dim); font-weight: 400; }
+        footer .ws-logo { font-weight: 800; font-size: 1rem; letter-spacing: -0.5px; margin-bottom: 8px; }
         footer .ws-logo span { color: var(--accent-cyan); }
 
-        /* Animations */
         @keyframes fadeSlideDown {
             from { opacity: 0; transform: translateY(-20px); }
             to { opacity: 1; transform: translateY(0); }
@@ -391,13 +705,19 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
-        /* Responsive */
         @media (max-width: 768px) {
-            .hero { padding: 60px 20px 40px; }
-            .card-header { padding: 24px 20px 0; flex-direction: column; gap: 12px; }
-            .card-body { padding: 20px 20px 24px; }
-            .card-footer { padding: 0 20px 24px; }
+            .hero { padding: 70px 20px 40px; }
+            .card-header { padding: 24px 20px 16px; }
+            .card-body { padding: 0 20px 0; }
+            .card-footer { padding: 20px 20px 24px; }
             .meta-row { gap: 20px; }
+            .floating-timer { top: 12px; right: 12px; padding: 8px 14px; }
+            .floating-timer .timer-display { font-size: 1.1rem; }
+            .participant-inner { flex-direction: column; align-items: stretch; }
+            .progress-stats { margin-left: 0; justify-content: center; }
+            .task-card.completed .card-header::after { top: 24px; right: 20px; font-size: 0.6rem; padding: 4px 10px; }
+            .actions-bar { justify-content: center; }
+            .shortcuts-hint { display: none; }
         }
     </style>
 </head>
@@ -407,254 +727,357 @@
 <div class="ambient-glow glow-2"></div>
 <div class="ambient-glow glow-3"></div>
 
-<!-- HERO -->
+<div class="global-progress-bar"><div class="global-progress-fill" id="globalProgress"></div></div>
+
+<div class="floating-timer" id="floatingTimer">
+    <button class="timer-btn" id="timerToggle" title="Старт / Пауза">▶</button>
+    <div class="timer-display" id="timerDisplay">120:00</div>
+    <button class="timer-btn" id="timerReset" title="Сброс">↺</button>
+</div>
+
 <header class="hero">
     <div class="badge">● WorldSkills 2026 — React Module</div>
     <h1><span class="gradient-text">React Challenge</span><br>Модуль заданий</h1>
-    <p class="subtitle">5 заданий среднего уровня сложности. Каждое задание рассчитано на выполнение за определённое время. Общее время — 60 минут.</p>
+    <p class="subtitle">5 заданий среднего уровня. Отмечайте выполненные требования, ведите заметки, следите за таймером и экспортируйте результат.</p>
     <div class="meta-row">
-        <div class="meta-item">
-            <div class="icon">⏱</div>
-            <div><strong>60 мин</strong><br>общее время</div>
-        </div>
-        <div class="meta-item">
-            <div class="icon">⚡</div>
-            <div><strong>Средний</strong><br>уровень</div>
-        </div>
-        <div class="meta-item">
-            <div class="icon">📦</div>
-            <div><strong>React 18+</strong><br>библиотека</div>
-        </div>
-        <div class="meta-item">
-            <div class="icon">🏆</div>
-            <div><strong>100 баллов</strong><br>максимум</div>
-        </div>
+        <div class="meta-item"><div class="icon">⏱</div><div><strong>120 мин</strong><br>общее время</div></div>
+        <div class="meta-item"><div class="icon">⚡</div><div><strong>Средний</strong><br>уровень</div></div>
+        <div class="meta-item"><div class="icon">📦</div><div><strong>React 18+</strong><br>библиотека</div></div>
+        <div class="meta-item"><div class="icon">🏆</div><div><strong>100 баллов</strong><br>максимум</div></div>
     </div>
 </header>
 
-<!-- TASKS -->
-<section class="tasks-section">
-    <div class="section-label">— Задания модуля</div>
-
-    <!-- Task 1 -->
-    <article class="task-card">
-        <div class="card-header">
-            <div class="task-number">01</div>
-            <div class="card-title-area">
-                <h2>Todo-приложение с фильтрацией</h2>
-                <span class="time-badge">⏱ 12 минут · 20 баллов</span>
-            </div>
-            <div class="difficulty">
-                <div class="diff-dot active"></div>
-                <div class="diff-dot active"></div>
-                <div class="diff-dot active"></div>
-                <div class="diff-dot"></div>
-                <div class="diff-dot"></div>
-            </div>
-        </div>
-        <div class="card-body">
-            <p class="description">
-                Создайте полноценное приложение для управления списком задач с возможностью добавления, удаления, отметки выполнения и фильтрации. Приложение должно сохранять состояние и корректно обрабатывать пользовательский ввод.
-            </p>
-            <div class="requirements">
-                <div class="req-item"><span class="check">◇</span>Компонент с полем ввода и кнопкой добавления задачи. Пустые строки не должны добавляться.</div>
-                <div class="req-item"><span class="check">◇</span>Каждая задача содержит текст, чекбокс выполнения и кнопку удаления. Выполненные задачи зачёркиваются.</div>
-                <div class="req-item"><span class="check">◇</span>Фильтрация по трём вкладкам: «Все», «Активные», «Завершённые».</div>
-                <div class="req-item"><span class="check">◇</span>Счётчик оставшихся активных задач в формате: «Осталось: N задач».</div>
-                <div class="req-item"><span class="check">◇</span>Кнопка «Очистить выполненные» — удаляет все завершённые задачи.</div>
-                <div class="req-item"><span class="check">◇</span>Использовать <code>useState</code> для хранения задач, <code>useMemo</code> для фильтрации.</div>
-            </div>
-        </div>
-        <div class="card-footer">
-            <span class="tech-tag">useState</span>
-            <span class="tech-tag">useMemo</span>
-            <span class="tech-tag">Array.filter</span>
-            <span class="tech-tag">Conditional rendering</span>
-        </div>
-    </article>
-
-    <!-- Task 2 -->
-    <article class="task-card">
-        <div class="card-header">
-            <div class="task-number">02</div>
-            <div class="card-title-area">
-                <h2>Карточки товаров с корзиной</h2>
-                <span class="time-badge">⏱ 14 минут · 25 баллов</span>
-            </div>
-            <div class="difficulty">
-                <div class="diff-dot active"></div>
-                <div class="diff-dot active"></div>
-                <div class="diff-dot active"></div>
-                <div class="diff-dot active"></div>
-                <div class="diff-dot"></div>
-            </div>
-        </div>
-        <div class="card-body">
-            <p class="description">
-                Реализуйте каталог товаров и корзину покупок. Товары представлены в виде карточек с изображением, названием и ценой. Пользователь может добавлять товары в корзину, изменять их количество и видеть итоговую сумму.
-            </p>
-            <div class="requirements">
-                <div class="req-item"><span class="check">◇</span>Массив товаров (минимум 6) хранится как константа. Каждый товар: id, название, цена, URL изображения.</div>
-                <div class="req-item"><span class="check">◇</span>Компонент <code>&lt;ProductCard /&gt;</code> — отображает товар и кнопку «В корзину».</div>
-                <div class="req-item"><span class="check">◇</span>Компонент <code>&lt;Cart /&gt;</code> — список добавленных товаров с кнопками «+» и «−» для изменения количества.</div>
-                <div class="req-item"><span class="check">◇</span>При количестве 0 товар автоматически удаляется из корзины.</div>
-                <div class="req-item"><span class="check">◇</span>Общая сумма пересчитывается динамически. Использовать <code>useReducer</code> для управления состоянием корзины.</div>
-                <div class="req-item"><span class="check">◇</span>Корзина передаётся через <code>Context API</code> — без проброса пропсов вручную.</div>
-            </div>
-        </div>
-        <div class="card-footer">
-            <span class="tech-tag">useReducer</span>
-            <span class="tech-tag">Context API</span>
-            <span class="tech-tag">Props</span>
-            <span class="tech-tag">Component composition</span>
-        </div>
-    </article>
-
-    <!-- Task 3 -->
-    <article class="task-card">
-        <div class="card-header">
-            <div class="task-number">03</div>
-            <div class="card-title-area">
-                <h2>Форма регистрации с валидацией</h2>
-                <span class="time-badge">⏱ 10 минут · 15 баллов</span>
-            </div>
-            <div class="difficulty">
-                <div class="diff-dot active"></div>
-                <div class="diff-dot active"></div>
-                <div class="diff-dot active"></div>
-                <div class="diff-dot"></div>
-                <div class="diff-dot"></div>
-            </div>
-        </div>
-        <div class="card-body">
-            <p class="description">
-                Создайте многошаговую форму регистрации пользователя с клиентской валидацией и визуальной обратной связью. Форма должна корректно обрабатывать ошибки и показывать прогресс заполнения.
-            </p>
-            <div class="requirements">
-                <div class="req-item"><span class="check">◇</span>Шаг 1: Имя (минимум 2 символа) и Email (проверка формата через regex).</div>
-                <div class="req-item"><span class="check">◇</span>Шаг 2: Пароль (минимум 8 символов, хотя бы 1 цифра и 1 спецсимвол) и подтверждение пароля.</div>
-                <div class="req-item"><span class="check">◇</span>Шаг 3: Сводка введённых данных и чекбокс «Согласен с условиями». Кнопка отправки активна только при чекбоксе.</div>
-                <div class="req-item"><span class="check">◇</span>Прогресс-бар вверху формы, отображающий текущий шаг (1 / 2 / 3).</div>
-                <div class="req-item"><span class="check">◇</span>Ошибки валидации выводятся под каждым полем при потере фокуса (onBlur). Кнопка «Далее» неактивна, если есть ошибки.</div>
-                <div class="req-item"><span class="check">◇</span>Использовать кастомный хук <code>useForm</code> для управления состоянием и валидацией.</div>
-            </div>
-        </div>
-        <div class="card-footer">
-            <span class="tech-tag">Custom Hook</span>
-            <span class="tech-tag">Controlled inputs</span>
-            <span class="tech-tag">Regex validation</span>
-            <span class="tech-tag">Multi-step UI</span>
-        </div>
-    </article>
-
-    <!-- Task 4 -->
-    <article class="task-card">
-        <div class="card-header">
-            <div class="task-number">04</div>
-            <div class="card-title-area">
-                <h2>Таймер-Помодоро с историей</h2>
-                <span class="time-badge">⏱ 12 минут · 20 баллов</span>
-            </div>
-            <div class="difficulty">
-                <div class="diff-dot active"></div>
-                <div class="diff-dot active"></div>
-                <div class="diff-dot active"></div>
-                <div class="diff-dot"></div>
-                <div class="diff-dot"></div>
-            </div>
-        </div>
-        <div class="card-body">
-            <p class="description">
-                Реализуйте таймер по методу Помодоро: рабочие сессии по 25 минут чередуются с перерывами по 5 минут. Приложение должно отслеживать количество завершённых сессий и предоставлять управление таймером.
-            </p>
-            <div class="requirements">
-                <div class="req-item"><span class="check">◇</span>Обратный отсчёт в формате MM:SS. Кнопки: «Старт», «Пауза», «Сброс».</div>
-                <div class="req-item"><span class="check">◇</span>Автоматическое переключение между режимами «Работа» (25 мин) и «Перерыв» (5 мин) с визуальной индикацией.</div>
-                <div class="req-item"><span class="check">◇</span>Возможность настроить длительность рабочей и перерывной сессий через инпуты (от 1 до 60 мин).</div>
-                <div class="req-item"><span class="check">◇</span>Круговой прогресс-бар (SVG circle), визуализирующий оставшееся время.</div>
-                <div class="req-item"><span class="check">◇</span>История сессий: список завершённых сессий с типом (работа/перерыв) и временем завершения.</div>
-                <div class="req-item"><span class="check">◇</span>Использовать <code>useRef</code> для хранения interval ID и <code>useEffect</code> для управления таймером.</div>
-            </div>
-        </div>
-        <div class="card-footer">
-            <span class="tech-tag">useEffect</span>
-            <span class="tech-tag">useRef</span>
-            <span class="tech-tag">setInterval</span>
-            <span class="tech-tag">SVG animation</span>
-        </div>
-    </article>
-
-    <!-- Task 5 -->
-    <article class="task-card">
-        <div class="card-header">
-            <div class="task-number">05</div>
-            <div class="card-title-area">
-                <h2>Поиск и фильтрация пользователей</h2>
-                <span class="time-badge">⏱ 12 минут · 20 баллов</span>
-            </div>
-            <div class="difficulty">
-                <div class="diff-dot active"></div>
-                <div class="diff-dot active"></div>
-                <div class="diff-dot active"></div>
-                <div class="diff-dot active"></div>
-                <div class="diff-dot"></div>
-            </div>
-        </div>
-        <div class="card-body">
-            <p class="description">
-                Создайте интерфейс для поиска и фильтрации списка пользователей с дебаунсом, сортировкой и переключением вида отображения. Приложение должно эффективно работать с массивом данных и давать мгновенную обратную связь.
-            </p>
-            <div class="requirements">
-                <div class="req-item"><span class="check">◇</span>Массив из 20+ пользователей (id, имя, email, возраст, город, роль: «admin» | «user» | «moderator»).</div>
-                <div class="req-item"><span class="check">◇</span>Поле поиска с дебаунсом 300мс — фильтрация по имени и email. Реализовать кастомный хук <code>useDebounce</code>.</div>
-                <div class="req-item"><span class="check">◇</span>Фильтрация по роли через select и по возрастному диапазону (от — до) через два инпута.</div>
-                <div class="req-item"><span class="check">◇</span>Сортировка по имени (А-Я / Я-А) и по возрасту (↑ / ↓) — кнопки-переключатели.</div>
-                <div class="req-item"><span class="check">◇</span>Переключение отображения: «Таблица» / «Карточки». Текущий вид визуально выделяется.</div>
-                <div class="req-item"><span class="check">◇</span>Сообщение «Ничего не найдено», если результатов нет. Счётчик: «Найдено: N пользователей».</div>
-            </div>
-        </div>
-        <div class="card-footer">
-            <span class="tech-tag">useDebounce</span>
-            <span class="tech-tag">useMemo</span>
-            <span class="tech-tag">Array.sort</span>
-            <span class="tech-tag">Conditional rendering</span>
-            <span class="tech-tag">Custom Hook</span>
-        </div>
-    </article>
-</section>
-
-<!-- SCORING -->
-<section class="scoring">
-    <div class="section-label">— Распределение баллов</div>
-    <div class="scoring-grid">
-        <div class="score-card">
-            <div class="score-value">20</div>
-            <div class="score-label">Task 01 — Todo</div>
-        </div>
-        <div class="score-card">
-            <div class="score-value">25</div>
-            <div class="score-label">Task 02 — Корзина</div>
-        </div>
-        <div class="score-card">
-            <div class="score-value">15</div>
-            <div class="score-label">Task 03 — Форма</div>
-        </div>
-        <div class="score-card">
-            <div class="score-value">20</div>
-            <div class="score-label">Task 04 — Помодоро</div>
-        </div>
-        <div class="score-card">
-            <div class="score-value">20</div>
-            <div class="score-label">Task 05 — Поиск</div>
+<div class="participant-bar">
+    <div class="participant-inner">
+        <label>Участник</label>
+        <input type="text" id="participantName" placeholder="Введите ваше имя…">
+        <div class="progress-stats">
+            <div class="stat-chip"><span class="stat-num" id="completedCount">0</span> / 30 выполнено</div>
+            <div class="stat-chip"><span class="stat-num" id="earnedPoints">0</span> / 100 баллов</div>
         </div>
     </div>
+</div>
+
+<section class="tasks-section">
+    <div class="section-label">— Задания модуля · Нажмите на заголовок, чтобы раскрыть</div>
+    <div id="tasksContainer"></div>
 </section>
 
-<!-- FOOTER -->
+<section class="scoring">
+    <div class="section-label">— Распределение баллов</div>
+    <div class="scoring-grid" id="scoringGrid"></div>
+</section>
+
+<div class="actions-bar">
+    <button class="action-btn primary" onclick="expandAll()">⊞ Раскрыть все</button>
+    <button class="action-btn" onclick="collapseAll()">⊟ Свернуть все</button>
+    <button class="action-btn" onclick="exportProgress()">⬇ Экспорт прогресса</button>
+    <button class="action-btn danger" onclick="resetAll()">✕ Сбросить всё</button>
+</div>
+
+<div class="shortcuts-hint">
+    <div class="shortcuts-inner">
+        <div class="shortcut"><kbd>Ctrl</kbd>+<kbd>Space</kbd> Таймер старт/пауза</div>
+        <div class="shortcut"><kbd>Ctrl</kbd>+<kbd>E</kbd> Экспорт прогресса</div>
+        <div class="shortcut"><kbd>1</kbd>–<kbd>5</kbd> Раскрыть задание</div>
+    </div>
+</div>
+
 <footer>
     <div class="ws-logo">World<span>Skills</span> 2026</div>
     <p>Компетенция: Веб-разработка · Модуль: React · Уровень: Средний</p>
 </footer>
 
+<div class="toast" id="toast"></div>
+
+<script>
+const TASKS = [
+    {
+        id: 1, title: "Todo-приложение с фильтрацией", time: 12, points: 20,
+        description: "Создайте полноценное приложение для управления списком задач с возможностью добавления, удаления, отметки выполнения и фильтрации. Приложение должно сохранять состояние и корректно обрабатывать пользовательский ввод.",
+        requirements: [
+            "Компонент с полем ввода и кнопкой добавления задачи. Пустые строки не должны добавляться.",
+            "Каждая задача содержит текст, чекбокс выполнения и кнопку удаления. Выполненные задачи зачёркиваются.",
+            "Фильтрация по трём вкладкам: «Все», «Активные», «Завершённые».",
+            "Счётчик оставшихся активных задач в формате: «Осталось: N задач».",
+            "Кнопка «Очистить выполненные» — удаляет все завершённые задачи.",
+            "Использовать useState для хранения задач, useMemo для фильтрации."
+        ],
+        tags: ["useState", "useMemo", "Array.filter", "Conditional rendering"]
+    },
+    {
+        id: 2, title: "Карточки товаров с корзиной", time: 14, points: 25,
+        description: "Реализуйте каталог товаров и корзину покупок. Товары представлены в виде карточек с изображением, названием и ценой. Пользователь может добавлять товары в корзину, изменять их количество и видеть итоговую сумму.",
+        requirements: [
+            "Массив товаров (минимум 6) хранится как константа. Каждый товар: id, название, цена, URL изображения.",
+            "Компонент ProductCard — отображает товар и кнопку «В корзину».",
+            "Компонент Cart — список добавленных товаров с кнопками «+» и «−» для изменения количества.",
+            "При количестве 0 товар автоматически удаляется из корзины.",
+            "Общая сумма пересчитывается динамически. Использовать useReducer для управления состоянием корзины.",
+            "Корзина передаётся через Context API — без проброса пропсов вручную."
+        ],
+        tags: ["useReducer", "Context API", "Props", "Component composition"]
+    },
+    {
+        id: 3, title: "Форма регистрации с валидацией", time: 10, points: 15,
+        description: "Создайте многошаговую форму регистрации пользователя с клиентской валидацией и визуальной обратной связью. Форма должна корректно обрабатывать ошибки и показывать прогресс заполнения.",
+        requirements: [
+            "Шаг 1: Имя (минимум 2 символа) и Email (проверка формата через regex).",
+            "Шаг 2: Пароль (минимум 8 символов, хотя бы 1 цифра и 1 спецсимвол) и подтверждение пароля.",
+            "Шаг 3: Сводка введённых данных и чекбокс «Согласен с условиями». Кнопка отправки активна только при чекбоксе.",
+            "Прогресс-бар вверху формы, отображающий текущий шаг (1 / 2 / 3).",
+            "Ошибки валидации выводятся под каждым полем при потере фокуса (onBlur). Кнопка «Далее» неактивна, если есть ошибки.",
+            "Использовать кастомный хук useForm для управления состоянием и валидацией."
+        ],
+        tags: ["Custom Hook", "Controlled inputs", "Regex validation", "Multi-step UI"]
+    },
+    {
+        id: 4, title: "Таймер-Помодоро с историей", time: 12, points: 20,
+        description: "Реализуйте таймер по методу Помодоро: рабочие сессии по 25 минут чередуются с перерывами по 5 минут. Приложение должно отслеживать количество завершённых сессий и предоставлять управление таймером.",
+        requirements: [
+            "Обратный отсчёт в формате MM:SS. Кнопки: «Старт», «Пауза», «Сброс».",
+            "Автоматическое переключение между режимами «Работа» (25 мин) и «Перерыв» (5 мин) с визуальной индикацией.",
+            "Возможность настроить длительность рабочей и перерывной сессий через инпуты (от 1 до 60 мин).",
+            "Круговой прогресс-бар (SVG circle), визуализирующий оставшееся время.",
+            "История сессий: список завершённых сессий с типом (работа/перерыв) и временем завершения.",
+            "Использовать useRef для хранения interval ID и useEffect для управления таймером."
+        ],
+        tags: ["useEffect", "useRef", "setInterval", "SVG animation"]
+    },
+    {
+        id: 5, title: "Поиск и фильтрация пользователей", time: 12, points: 20,
+        description: "Создайте интерфейс для поиска и фильтрации списка пользователей с дебаунсом, сортировкой и переключением вида отображения. Приложение должно эффективно работать с массивом данных и давать мгновенную обратную связь.",
+        requirements: [
+            "Массив из 20+ пользователей (id, имя, email, возраст, город, роль: «admin» | «user» | «moderator»).",
+            "Поле поиска с дебаунсом 300мс — фильтрация по имени и email. Реализовать кастомный хук useDebounce.",
+            "Фильтрация по роли через select и по возрастному диапазону (от — до) через два инпута.",
+            "Сортировка по имени (А-Я / Я-А) и по возрасту (↑ / ↓) — кнопки-переключатели.",
+            "Переключение отображения: «Таблица» / «Карточки». Текущий вид визуально выделяется.",
+            "Сообщение «Ничего не найдено», если результатов нет. Счётчик: «Найдено: N пользователей»."
+        ],
+        tags: ["useDebounce", "useMemo", "Array.sort", "Conditional rendering", "Custom Hook"]
+    }
+];
+
+// ── STATE ──
+let state = { checks: {}, notes: {}, name: "", openCards: {}, timerSeconds: 7200, timerRunning: false };
+let timerInterval = null;
+
+function loadState() {
+    try {
+        const s = localStorage.getItem('ws-react-v2');
+        if (s) { const p = JSON.parse(s); state = { ...state, ...p }; }
+    } catch(e) {}
+}
+
+function saveState() {
+    try {
+        localStorage.setItem('ws-react-v2', JSON.stringify({
+            checks: state.checks, notes: state.notes, name: state.name, timerSeconds: state.timerSeconds
+        }));
+    } catch(e) {}
+}
+
+// ── RENDER ──
+function renderTasks() {
+    const c = document.getElementById('tasksContainer');
+    c.innerHTML = TASKS.map(task => {
+        const reqs = task.requirements;
+        const checked = reqs.filter((_, i) => state.checks[`${task.id}-${i}`]).length;
+        const pct = Math.round((checked / reqs.length) * 100);
+        const done = checked === reqs.length;
+        const open = state.openCards[task.id];
+
+        return `
+        <article class="task-card${open ? ' open' : ''}${done ? ' completed' : ''}" data-task="${task.id}">
+            <div class="card-header" onclick="toggleCard(${task.id})">
+                <div class="task-number">${String(task.id).padStart(2,'0')}</div>
+                <div class="card-title-area">
+                    <h2>${task.title}</h2>
+                    <span class="time-badge">⏱ ${task.time} мин · ${task.points} баллов · ${checked}/${reqs.length}</span>
+                </div>
+                <div class="collapse-indicator">▼</div>
+            </div>
+            <div class="card-collapsible">
+                <div class="card-body">
+                    <p class="description">${task.description}</p>
+                    <div class="requirements">
+                        ${reqs.map((req, i) => {
+                            const ch = state.checks[`${task.id}-${i}`];
+                            return `<div class="req-item${ch ? ' checked' : ''}" onclick="toggleCheck(${task.id},${i})">
+                                <span class="check">${ch ? '✓' : ''}</span>
+                                <span class="req-text">${req}</span>
+                            </div>`;
+                        }).join('')}
+                    </div>
+                    <div class="task-progress">
+                        <div class="task-progress-track"><div class="task-progress-fill" style="width:${pct}%"></div></div>
+                        <span class="task-progress-label">${pct}%</span>
+                    </div>
+                    <div class="notes-area">
+                        <label>✎ Заметки</label>
+                        <textarea placeholder="Ваши заметки к заданию…" oninput="updateNote(${task.id},this.value)">${state.notes[task.id]||''}</textarea>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    ${task.tags.map(t => `<span class="tech-tag">${t}</span>`).join('')}
+                </div>
+            </div>
+        </article>`;
+    }).join('');
+}
+
+function renderScoring() {
+    document.getElementById('scoringGrid').innerHTML = TASKS.map(task => {
+        const reqs = task.requirements;
+        const checked = reqs.filter((_, i) => state.checks[`${task.id}-${i}`]).length;
+        const earned = Math.round((checked / reqs.length) * task.points);
+        return `
+        <div class="score-card${checked > 0 ? ' has-progress' : ''}">
+            <div class="score-value">${task.points}</div>
+            <div class="score-label">Task ${String(task.id).padStart(2,'0')} — ${task.title.split(' ')[0]}</div>
+            <div class="score-earned">≈ ${earned} баллов набрано</div>
+        </div>`;
+    }).join('');
+}
+
+function updateStats() {
+    let totalChecked = 0, totalReqs = 0, pts = 0;
+    TASKS.forEach(t => {
+        const n = t.requirements.length;
+        let c = 0;
+        t.requirements.forEach((_, i) => { if (state.checks[`${t.id}-${i}`]) c++; });
+        totalChecked += c; totalReqs += n;
+        pts += Math.round((c / n) * t.points);
+    });
+    document.getElementById('completedCount').textContent = totalChecked;
+    document.getElementById('earnedPoints').textContent = pts;
+    document.getElementById('globalProgress').style.width = (totalReqs ? (totalChecked / totalReqs) * 100 : 0) + '%';
+}
+
+function refresh() { renderTasks(); renderScoring(); updateStats(); }
+
+// ── INTERACTIONS ──
+function toggleCard(id) {
+    state.openCards[id] = !state.openCards[id];
+    document.querySelector(`.task-card[data-task="${id}"]`)?.classList.toggle('open');
+}
+
+function toggleCheck(tid, idx) {
+    const k = `${tid}-${idx}`;
+    state.checks[k] = !state.checks[k];
+    saveState();
+    refresh();
+    const task = TASKS.find(t => t.id === tid);
+    if (task.requirements.every((_, i) => state.checks[`${tid}-${i}`]) && state.checks[k]) {
+        showToast(`🎉 Задание «${task.title}» завершено!`);
+    }
+}
+
+function updateNote(tid, val) { state.notes[tid] = val; saveState(); }
+
+function expandAll() { TASKS.forEach(t => state.openCards[t.id] = true); renderTasks(); }
+function collapseAll() { TASKS.forEach(t => state.openCards[t.id] = false); renderTasks(); }
+
+function resetAll() {
+    if (!confirm('Сбросить весь прогресс, заметки и таймер?')) return;
+    state.checks = {}; state.notes = {}; state.timerSeconds = 7200; state.timerRunning = false;
+    clearInterval(timerInterval); timerInterval = null;
+    document.getElementById('timerToggle').textContent = '▶';
+    saveState(); refresh(); updateTimerDisplay();
+    showToast('Прогресс сброшен');
+}
+
+function exportProgress() {
+    const name = state.name || 'Участник';
+    let txt = `WorldSkills 2026 — React Challenge\nУчастник: ${name}\nДата: ${new Date().toLocaleString('ru-RU')}\nОставшееся время: ${fmtTime(state.timerSeconds)}\n\n`;
+    let total = 0;
+    TASKS.forEach(t => {
+        const n = t.requirements.length;
+        let c = 0;
+        t.requirements.forEach((_, i) => { if (state.checks[`${t.id}-${i}`]) c++; });
+        const e = Math.round((c / n) * t.points); total += e;
+        txt += `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\nЗадание ${t.id}: ${t.title} [${c === n ? '✅ ЗАВЕРШЕНО' : c+'/'+n}] ≈${e}/${t.points} б.\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
+        t.requirements.forEach((r, i) => { txt += `  ${state.checks[`${t.id}-${i}`] ? '☑' : '☐'} ${r}\n`; });
+        if (state.notes[t.id]) txt += `\n  📝 Заметки: ${state.notes[t.id]}\n`;
+        txt += '\n';
+    });
+    txt += `══════════════════════════════\nИТОГО: ≈ ${total} / 100 баллов\n`;
+
+    const blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `worldskills-react-${name.replace(/\s+/g,'_')}.txt`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+    showToast('Прогресс экспортирован!');
+}
+
+// ── TIMER ──
+function fmtTime(s) { return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; }
+
+function updateTimerDisplay() {
+    document.getElementById('timerDisplay').textContent = fmtTime(state.timerSeconds);
+    const el = document.getElementById('floatingTimer');
+    el.classList.remove('warning','danger');
+    if (state.timerSeconds <= 300 && state.timerSeconds > 60) el.classList.add('warning');
+    else if (state.timerSeconds <= 60) el.classList.add('danger');
+}
+
+function tick() {
+    if (state.timerSeconds > 0) {
+        state.timerSeconds--;
+        updateTimerDisplay();
+        if (state.timerSeconds % 30 === 0) saveState();
+    } else {
+        clearInterval(timerInterval); timerInterval = null; state.timerRunning = false;
+        document.getElementById('timerToggle').textContent = '▶';
+        showToast('⏰ Время вышло!');
+    }
+}
+
+document.getElementById('timerToggle').onclick = () => {
+    if (state.timerRunning) {
+        clearInterval(timerInterval); timerInterval = null; state.timerRunning = false;
+        document.getElementById('timerToggle').textContent = '▶'; saveState();
+    } else {
+        state.timerRunning = true;
+        document.getElementById('timerToggle').textContent = '⏸';
+        timerInterval = setInterval(tick, 1000);
+    }
+};
+
+document.getElementById('timerReset').onclick = () => {
+    if (!confirm('Сбросить таймер на 120:00?')) return;
+    clearInterval(timerInterval); timerInterval = null; state.timerRunning = false;
+    state.timerSeconds = 7200;
+    document.getElementById('timerToggle').textContent = '▶';
+    updateTimerDisplay(); saveState();
+};
+
+document.getElementById('participantName').oninput = (e) => { state.name = e.target.value; saveState(); };
+
+// ── TOAST ──
+function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// ── KEYBOARD SHORTCUTS ──
+document.addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+    if (e.ctrlKey && e.key === 'e') { e.preventDefault(); exportProgress(); }
+    if (e.ctrlKey && e.code === 'Space') { e.preventDefault(); document.getElementById('timerToggle').click(); }
+    const num = parseInt(e.key);
+    if (num >= 1 && num <= 5) { toggleCard(num); }
+});
+
+// ── INIT ──
+loadState();
+document.getElementById('participantName').value = state.name;
+refresh();
+updateTimerDisplay();
+</script>
 </body>
 </html>
